@@ -19,7 +19,7 @@ type queryHandle struct {
 	handle *Handle
 }
 
-// ByPrimary 通过主键查询 模型列表
+// ByPrimary Query the list of models by the primary key
 func (q *queryHandle) ByPrimary(scope *easyScope, primarys ...interface{}) (objs []interface{}, e error) {
 	models, err := q.byCache(scope, scope.valueType, primarys...)
 	if err != nil {
@@ -73,7 +73,7 @@ func (q *queryHandle) ByPrimary(scope *easyScope, primarys ...interface{}) (objs
 	var create *createHandle
 	create = newCreateHandle(q.handle)
 	if rows.Len() == 0 && scope.opt.PenetrationSafe {
-		//防穿透，填入空数据
+		// Anti-penetration, fill in empty data
 		for index := 0; index < len(missPrimarys); index++ {
 			create.CreateModel(scope.Table, missPrimarys[index], nil, scope.opt.Expires)
 		}
@@ -95,7 +95,7 @@ func (q *queryHandle) ByPrimary(scope *easyScope, primarys ...interface{}) (objs
 	return
 }
 
-// BySearch 通过条件查询主键列表
+// BySearch query the list of primary keys by condition
 func (q *queryHandle) BySearch(scope *easyScope) (primarys []interface{}, e error) {
 	jsearch, e := q.getSearchPrimarys(scope.Table, scope.condition.SQLKey, scope.condition.SQLValue, scope.indexKeys)
 	if e != nil {
@@ -122,7 +122,7 @@ func (q *queryHandle) BySearch(scope *easyScope) (primarys []interface{}, e erro
 	return
 }
 
-//ByCount 通过条件查询count
+// ByCount query count by condition
 func (q *queryHandle) ByCount(scope *easyScope) (count int, e error) {
 	jsearch, e := q.getSearchCount(scope.Table, scope.condition.SQLKey, scope.condition.SQLCountValue, scope.indexKeys)
 	if e != nil {

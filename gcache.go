@@ -25,16 +25,16 @@ type (
 
 // Plugin .
 type Plugin interface {
-	//清库
+	// Clear the database
 	FlushDB() error
-	//删除模型缓存
+	// Delete the model cache
 	DeleteModel(model interface{}, primarys ...interface{}) error
-	//删除查询缓存
+	// Delete the query cache
 	DeleteSearch(model interface{}) error
-	//insert select update delete 都会跳过缓存处理
+	// INSERT, SELECT, UPDATE, DELETE will skip cache processing
 	SkipCache() *gorm.DB
 
-	//join 和 子查询， 需要传入模型。
+	// For joins and subqueries, a model must be passed.
 	CreateRelative(...interface{}) *gorm.DB
 	SetRelative(*gorm.DB, ...interface{}) *gorm.DB
 

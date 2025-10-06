@@ -6,9 +6,9 @@ import (
 )
 
 const (
-	LevelDisable = 0 //禁止
-	LevelModel   = 1 //只缓存模型
-	LevelSearch  = 2 //查询缓存
+	LevelDisable = 0 //Prohibit
+	LevelModel   = 1 //Cache only the model
+	LevelSearch  = 2 //Query Cache
 	MaxExpires   = 43200
 	MinExpires   = 30
 )
@@ -19,10 +19,10 @@ var (
 
 // Opt .
 type Opt struct {
-	Expires         int  //默认120秒，30-43200
-	Level           int  //默认LevelSearch，LevelDisable:关闭，LevelModel:模型缓存， LevelSearch:查询缓存
-	AsyncWrite      bool //默认false， insert update delete 成功后是否异步更新缓存
-	PenetrationSafe bool //默认false, 开启防穿透。
+	Expires         int  //Default: 120 seconds, range: 30-43200
+	Level           int  //Default: LevelSearch, LevelDisable: Disable, LevelModel: Model cache, LevelSearch: Query cache
+	AsyncWrite      bool //Default: false, whether to asynchronously update the cache after successful insert, update, or delete operations
+	PenetrationSafe bool //Default: false, enabling anti-penetration.
 }
 
 // DefaultOption .

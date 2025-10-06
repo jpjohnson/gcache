@@ -13,12 +13,12 @@ import (
 )
 
 const (
-	modelKey          = "%s_model_%s"  //模型key
-	searchKey         = "%s_search_%s" //查询主键列表 key
-	affectKey         = "%s_affect_%s" //影响key
+	modelKey          = "%s_model_%s"  //Model key
+	searchKey         = "%s_search_%s" //Query the list of primary keys key
+	affectKey         = "%s_affect_%s" //Affect key
 	checkTimeoutSec   = 3600
-	skipCache         = "cache:skip_cache"          // 跳过缓存
-	whereModelsSearch = "cache:where_models_search" //join和select查询
+	skipCache         = "cache:skip_cache"          // Skip the cache
+	whereModelsSearch = "cache:where_models_search" //join and select queries
 	whereIndex        = "cache:where_index"
 )
 
@@ -130,7 +130,7 @@ func (h *Handle) Debug(item ...interface{}) {
 
 func (h *Handle) RefreshRun() {
 	for {
-		//每30秒检查一次 cleaner map 是否该处理
+		// Check the cleaner map every 30 seconds to see if it should be processed
 		time.Sleep(30 * time.Second)
 		nowUnix := time.Now().Unix()
 		h.cleanerMutex.Lock()

@@ -36,8 +36,8 @@ func (ch *createHandle) CreateModel(table string, primary interface{}, model int
 
 // CreateCountSearch
 func (ch *createHandle) CreateCountSearch(table, key, field string, whereField []string, values []interface{}, expiration int, indexKeys []interface{}, joins ...struct {
-	ObjectField []string //使用的模型列
-	Table       string   //表名
+	ObjectField []string //The model column used
+	Table       string   //Table name
 }) (e error) {
 	field = ch.handle.JoinCountSecondKey(field)
 	return ch.CreateSearch(table, key, field, whereField, values, expiration, indexKeys, joins...)
@@ -45,8 +45,8 @@ func (ch *createHandle) CreateCountSearch(table, key, field string, whereField [
 
 // CreateSearch
 //func (ch *createHandle) CreateSearch(table, key, field string, whereField []string, values []interface{}, expiration int, joins ...struct {
-//	ObjectField []string //使用的模型列
-//	Table       string   //表名
+//	ObjectField []string //The model column used
+//	Table       string   //Table name
 //}) (e error) {
 //return ch.createLuaSearch(table, key, field, whereField, values,expiration,joins...)
 //now := time.Now().Unix()

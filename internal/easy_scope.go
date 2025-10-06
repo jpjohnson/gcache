@@ -56,19 +56,19 @@ type easyScope struct {
 	sourceScope *gorm.Scope
 	forgeSearch *search
 	condition   struct {
-		SQLKey        string        //sql查询语句
-		SQLValue      string        //sql查询值
-		SQLCountValue string        //sql查询值
-		ObjectField   []string      //使用的模型列
-		PrimaryValue  []interface{} //主键查询值
+		SQLKey        string        //sql query statement
+		SQLValue      string        //sql query value
+		SQLCountValue string        //sql query value
+		ObjectField   []string      // The model column used
+		PrimaryValue  []interface{} //Primary key query value
 	}
 	opt            *option.ModelOption
 	valueType      reflect.Type
 	Table          string
 	joinsModels    []interface{}
 	joinsCondition []struct {
-		ObjectField []string //使用的模型列
-		Table       string   //表名
+		ObjectField []string //The model column used
+		Table       string   //Table name
 	}
 
 	primaryFieldName string
@@ -117,8 +117,8 @@ func (es *easyScope) buildJoinsCondition() {
 	for index := 0; index < len(es.joinsModels); index++ {
 		mScope := es.handle.db.NewScope(es.joinsModels[index])
 		var item struct {
-			ObjectField []string //使用的模型列
-			Table       string   //表名
+			ObjectField []string // The model column used
+			Table       string   // table name
 		}
 		item.Table = mScope.TableName()
 
@@ -213,7 +213,7 @@ func (es *easyScope) whereSQL() (sql string) {
 	}
 
 	for _, clause := range es.forgeSearch.whereConditions {
-		//获取主键
+		//Get the primary key
 		if sql := es.buildCondition(clause, true); sql != "" {
 			andConditions = append(andConditions, sql)
 		}
@@ -473,7 +473,7 @@ func (es *easyScope) EasyCount() (int, error) {
 	return count, err
 }
 
-// Primarys 任意条件 获取主键列表
+// Primarys Any condition to get a list of primary keys
 func (es *easyScope) EasyPrimarys() (primarys []interface{}, err error) {
 	value := reflect.MakeSlice(reflect.SliceOf(es.valueType), 0, 0)
 	value = reflect.New(value.Type())

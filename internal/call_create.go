@@ -35,7 +35,7 @@ func (create *callCreate) beforeInvoke(scope *gorm.Scope) {
 
 // afterInvoke
 func (create *callCreate) afterInvoke(scope *gorm.Scope) {
-	//update 无影响 直接返回
+	//update has no effect and returns directly
 	if scope.DB().RowsAffected <= 0 {
 		return
 	}
@@ -49,7 +49,7 @@ func (create *callCreate) afterInvoke(scope *gorm.Scope) {
 	}
 
 	ds := true
-	//只开启模型缓存
+	//Only the model cache is turned on
 	if escope.opt.Level == option.LevelModel {
 		ds = false
 	}

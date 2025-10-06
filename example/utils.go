@@ -27,7 +27,7 @@ func InSlice(array interface{}, item interface{}) bool {
 	return false
 }
 
-// SliceUp 切割1维数组，target:传入数组, result:返回二维数据,capacity:切割的容量
+// SliceUp slices a 1D array, target: passed array, result: returned 2D data, capacity: sliced ​​capacity
 func SliceUp(target interface{}, result interface{}, capacity int) error {
 	if capacity <= 0 {
 		return nil

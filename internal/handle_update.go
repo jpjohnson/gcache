@@ -10,7 +10,7 @@ type updateHandle struct {
 	handle *Handle
 }
 
-// UpdateSearch 更新查询缓存
+// UpdateSearch updates the query cache
 func (uh *updateHandle) UpdateSearch(scope *easyScope) {
 	filds := scope.GetStructFields()
 	var invalidFilds []*gorm.StructField
@@ -35,6 +35,6 @@ func (uh *updateHandle) UpdateSearch(scope *easyScope) {
 		}
 	}
 
-	//只删除影响字段的查询缓存
+	//Only the query cache that affects the field is deleted
 	newDeleteHandle(uh.handle).DeleteSearch(scope.Table, invalidFilds, scope.indexKeys)
 }

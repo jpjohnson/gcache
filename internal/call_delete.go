@@ -33,14 +33,14 @@ func (del *callDelete) beforeInvoke(scope *gorm.Scope) {
 	var primarys []interface{}
 	var e error
 	if !easyScope.PrimaryKeyZero() {
-		//如果是单主键更新, 直接删除
+		//If it is a single primary key update, delete it directly
 		primarys = append(primarys, easyScope.PrimaryKeyValue())
 	} else {
 		easyScope = easyScope.QueryScope()
 		if len(easyScope.condition.PrimaryValue) != 0 {
 			primarys = easyScope.condition.PrimaryValue
 		} else {
-			//其他执行 select 主键 where
+			//Other execute the select primary key where
 			primarys, e = easyScope.EasyPrimarys()
 		}
 	}
@@ -54,7 +54,7 @@ func (del *callDelete) beforeInvoke(scope *gorm.Scope) {
 
 // afterInvoke
 func (del *callDelete) afterInvoke(scope *gorm.Scope) {
-	//update 无影响 直接返回
+	//update No impact Return directly
 	if scope.DB().RowsAffected <= 0 {
 		return
 	}

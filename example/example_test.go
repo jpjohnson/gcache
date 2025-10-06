@@ -42,16 +42,16 @@ func init() {
 	db.AutoMigrate(&TestEmail{})
 
 	opt := gcache.DefaultOption{}
-	opt.Expires = 300              //缓存时间，默认60秒。范围 30-900
-	opt.Level = gcache.LevelSearch //缓存级别，默认LevelSearch。LevelDisable:关闭缓存，LevelModel:模型缓存， LevelSearch:查询缓存
-	opt.AsyncWrite = false         //异步缓存更新, 默认false。 insert update delete 成功后是否异步更新缓存
-	opt.PenetrationSafe = false    //开启防穿透, 默认false。
+	opt.Expires = 300              // Cache duration, default 60 seconds. Range 30-900
+	opt.Level = gcache.LevelSearch // Cache level, default LevelSearch. LevelDisable: disables caching, LevelModel: model caching, LevelSearch: query caching
+	opt.AsyncWrite = false         // Asynchronous cache updates, default false. Whether to asynchronously update the cache after successful insert, update, or delete operations
+	opt.PenetrationSafe = false    // Enable anti-penetration, default false.
 
-	//缓存中间件 注入到Gorm
+	//Cache middleware injected into Gorm
 	cachePlugin = gcache.AttachDB(db, &opt, &gcache.RedisOption{Addr: "localhost:6379"})
 
 	InitData()
-	//开启Debug，查看日志
+	//Debug, view logs
 	db.LogMode(true)
 	cachePlugin.Debug()
 }
@@ -84,9 +84,10 @@ func Two(fun func()) {
 }
 
 /*
-	简单主键模型查询
-	同条件查询，第一次未命中，第二次命中
-	ps: Two(func()) : 执行2次
+Simple primary key model query
+Same query condition, first query misses, second query hits
+
+ps: Two(func()) : Executes twice
 */
 func TestQuerySimple(t *testing.T) {
 	Two(func() {
@@ -108,7 +109,7 @@ func TestQuerySimple(t *testing.T) {
 }
 
 /*
-	模型关联
+Related model query
 */
 func TestQueryRelated(t *testing.T) {
 	Two(func() {
@@ -120,8 +121,8 @@ func TestQueryRelated(t *testing.T) {
 }
 
 /*
-	条件查询
-	1. where条件使用?, 查询条件和查询参数必须严格区分。
+Conditional Query
+1. When using the "where" clause in a query, the query condition and query parameters must be strictly separated.。
 */
 func TestQueryWhere(t *testing.T) {
 	Two(func() {
@@ -129,7 +130,7 @@ func TestQueryWhere(t *testing.T) {
 		var tcs []TestUser
 		var tcs2 []*TestUser
 		var count int
-		//错误的方式 db.Where("user_name = name_1").First(&tc)
+		// Wrong way db.Where("user_name = name_1").First(&tc)
 		db.Where("user_name = ?", "name_1").First(&tc)
 		fmt.Println("where 1", tc)
 		tc = TestUser{}
@@ -209,8 +210,8 @@ func TestQueryOrder(t *testing.T) {
 }
 
 /*
-	join查询缓存
-	cachePlugin.CreateRelative(model ...interface{}) : 传入要join的模型，辅助缓存做关联。
+Join query cache
+cachePlugin.CreateRelative(model ...interface{}) : Pass in the model to join, and the auxiliary cache creates the association.
 */
 func TestQueryJoin(t *testing.T) {
 	Two(func() {
@@ -222,8 +223,8 @@ func TestQueryJoin(t *testing.T) {
 }
 
 /*
-	子查询缓存
-	cachePlugin.CreateRelative(model ...interface{}) : 传入要子查询的模型，辅助缓存做关联。
+Subquery Cache
+cachePlugin.CreateRelative(model ...interface{}) : Pass in the model to be subqueried, and the auxiliary cache creates the relation.
 */
 func TestSelect(t *testing.T) {
 	Two(func() {
@@ -235,8 +236,7 @@ func TestSelect(t *testing.T) {
 }
 
 /*
-	单独使用模型缓存配置
-	修改 opt.Level = gcache.LevelDisable 查看输出
+Use the model cache configuration separately. Change opt.Level = gcache.LevelDisable to see the output.
 */
 func TestModelOpt(t *testing.T) {
 	Two(func() {
@@ -246,7 +246,7 @@ func TestModelOpt(t *testing.T) {
 	})
 }
 
-//Cache 重写模型单独配置项
+// Cache Rewrite model individual configuration items
 func (te *TestEmail) Cache(opt *gcache.ModelOption) {
 	opt.Expires = 600
 	opt.Level = gcache.LevelSearch
@@ -255,7 +255,7 @@ func (te *TestEmail) Cache(opt *gcache.ModelOption) {
 }
 
 /*
-	update后缓 缓存失效
+Cache invalidation after update
 */
 func TestUpdateInvalid1(t *testing.T) {
 	var tcs []TestUser
@@ -265,8 +265,8 @@ func TestUpdateInvalid1(t *testing.T) {
 	})
 
 	for index := 0; index < len(tcs); index++ {
-		//触发缓存失效
-		//ps : 只失效 age 字段影响的查询缓存
+		// Trigger cache invalidation
+		//ps: Only invalidate the query cache affected by the age field
 		db.Model(&tcs[index]).Update("age", tcs[index].Age+1)
 	}
 
@@ -278,16 +278,16 @@ func TestUpdateInvalid1(t *testing.T) {
 	})
 
 	for index := 0; index < len(tcs); index++ {
-		//触发缓存失效
+		//Trigger cache invalidation
 		db.Model(&tcs[index]).Updates(map[string]interface{}{"age": tcs[index].Age - 1, "password": "1111"})
 	}
 }
 
 /*
-	TestUpdateInvalid2 join失效
+TestUpdateInvalid2 join failure
 */
 func TestUpdateInvalid2(t *testing.T) {
-	//join查询 填充缓存
+	//join query fill cache
 	Two(func() {
 		var tcs []TestUser
 		var count int
@@ -295,31 +295,31 @@ func TestUpdateInvalid2(t *testing.T) {
 		fmt.Println(tcs, count)
 	})
 
-	//update失效
+	//update is not working
 	var te TestEmail
-	//join查询使用了 test_emails.type_id 字段，更新 test_emails.type_id 会触发join的失效
+	//The join query uses the test_emails.type_id field, and updating the test_emails.type_id triggers the invalidation of the join
 	db.Where("type_id >= ?", 18).First(&te).Update("type_id", te.TypeID+30)
 }
 
 /*
-	TestUpdateInvalid3
-	非主键update条件，删除相关缓存模型
+TestUpdateInvalid3
+If it is not a primary key update condition, delete the relevant cache model
 */
 func TestUpdateInvalid3(t *testing.T) {
-	//主键查询 填充缓存
+	// Primary key queries populate the cache
 	var tcs []TestUser
 	db.Find(&tcs, []int{1, 2, 3, 4, 5, 6, 7, 8, 9})
 
 	/*
-		触发缓存失效,内部执行顺序。
-		1. 先执行 select id from test_users where (update条件) => idList
-		2. 执行 sql update
-		3. 删除缓存 redis delete idList
+		Trigger cache invalidation, internal execution order.
+		1. Select id from test_users where (update condition) => idList
+		2. Perform SQL update
+		3. Delete the cache redis delete idList
 	*/
 	db.Model(&TestUser{}).Where("age < ?", 30).Update("age", 100)
 
 	/*
-		如果条件数据较多，建议外部循环update
+		If there is a lot of condition data, it is recommended to update the external loop
 		for {
 			db.Model(&TestUser{}).Where("age < ?", 30).Limit(20).Update("age", 100)
 		}
@@ -327,38 +327,38 @@ func TestUpdateInvalid3(t *testing.T) {
 }
 
 /*
-	TestDeleteInvalid
-	删除数据，使缓存失效
+TestDeleteInvalid
+Delete the data to invalidate the cache
 */
 func TestDeleteInvalid(t *testing.T) {
-	//join查询 填充缓存
+	//join query to fill the cache
 	var tcs []TestUser
 	var count int
 	cachePlugin.CreateRelative(&TestEmail{}).Joins("left join test_emails on test_emails.test_user_id = test_users.id").Where("type_id >= ?", 18).Find(&tcs).Count(&count)
 
-	//普通查询 填充缓存
+	//Normal queries populate the cache
 	var te TestEmail
 	db.Where("type_id >= ?", 18).First(&te)
 
-	//触发缓存失效
+	//Triggers cache invalidation
 	db.Delete(&te)
 }
 
 /*
-	TestCreateInvalid
-	新增数据，使缓存失效
+TestCreateInvalid
+Add data to invalidate the cache
 */
 func TestCreateInvalid(t *testing.T) {
-	//join查询 填充缓存
+	//join query to fill the cache
 	var tcs []TestUser
 	var count int
 	cachePlugin.CreateRelative(&TestEmail{}).Joins("left join test_emails on test_emails.test_user_id = test_users.id").Where("type_id >= ?", 18).Find(&tcs).Count(&count)
 
-	//普通查询 填充缓存
+	//Normal queries populate the cache
 	var te TestEmail
 	db.Where("type_id >= ?", 18).First(&te)
 
-	//新增数据 触发缓存失效
+	//New data triggers cache invalidation
 	email := &TestEmail{}
 	email.TypeID = 1101
 	email.TestUserID = 1234
@@ -366,38 +366,38 @@ func TestCreateInvalid(t *testing.T) {
 }
 
 /*
-	Tag测试
-	cachePlugin.CreateTag(...inteface{}) : 传入标签数据
+Tag test
+cachePlugin.CreateTag(... inteface{}) : Pass in tag data
 */
 func TestTag(t *testing.T) {
 	var tcs1 []TestUser
 	var count1 int
-	//填充tag `1` 的缓存
+	//Fill the cache with tag '1'
 	cachePlugin.SetTag(db.Where("status = ?", 1), 1, 345).Find(&tcs1).Count(&count1)
 
 	fmt.Println("tcs1", tcs1, count1)
 
 	var tcs2 []TestUser
 	var count2 int
-	//填充tag `2` 的缓存
+	//Fill the cache with tag '2'
 	cachePlugin.CreateTag(2).Where("status = ?", 2).Find(&tcs2).Count(&count2)
 	fmt.Println("tcs2", tcs2, count2)
 	if len(tcs2) == 0 {
 		return
 	}
 
-	//update 使tag`2`失效
+	//update Invalidates tag'2
 	fmt.Println("update", cachePlugin.CreateTag(2).Model(&tcs2[0]).Update("status", 6).RowsAffected)
-	//delete 使tag`2`失效
+	//delete Invalidates tag'2
 	fmt.Println("delete", cachePlugin.CreateTag(2).Delete(&tcs2[0]).RowsAffected)
 
-	//save 使tag`2`失效
+	//save invalidates tag '2'
 	tcs2[0].ID = 0
 	fmt.Println("save", cachePlugin.CreateTag(2).Save(&tcs2[0]).RowsAffected)
 }
 
 /*
-	防击穿测试
+Anti-breakdown test
 */
 func TestSingleFlight(t *testing.T) {
 	wait := new(sync.WaitGroup)
@@ -419,8 +419,8 @@ func TestSingleFlight(t *testing.T) {
 }
 
 /*
-	防穿透测试, 可注释和解注观察效果。
-	开启防穿透:查询数据库不存在的数据也会录入缓存
+Anti-penetration test, annotation and annotation can observe the effect.
+Enable anti-penetration: Data that does not exist in the query database will also be entered into the cache
 */
 func TestPenetration(t *testing.T) {
 	Two(func() {
@@ -435,28 +435,26 @@ func TestPenetration(t *testing.T) {
 	})
 }
 
-//Cache 重写模型单独配置项
+// Cache Rewrite the model individually configuration items
 func (te *TestUser) Cache(opt *gcache.ModelOption) {
-	//解注开启防穿透
+	//Annotation turns on anti-penetration
 	//opt.PenetrationSafe = true
 }
 
 /*
-	手动删除
+Manually deleted
 */
 func TestPlugin(t *testing.T) {
-	//通过主键 删除模型缓存
+	// Delete the model cache via the primary key
 	cachePlugin.DeleteModel(&TestEmail{}, 1)
-
-	//删除模型的所有查询缓存
+	// Delete all query caches for the model
 	cachePlugin.DeleteSearch(&TestEmail{})
-
-	//删库
+	// Delete the library
 	cachePlugin.FlushDB()
 }
 
 /*
-	增删查改 跳过缓存处理
+Add, delete, check and change Skip cache processing
 */
 func TestSkipCache(t *testing.T) {
 	var tc TestUser
